@@ -869,16 +869,19 @@ def loglike_gas(cube,debug=False,timeit=False):
                 if lim_wave_select:
                     wave_limits=limit_flux_dict[key]['wave']
                     int_flux_lim=limit_flux_dict[key]['flux']
+
                 else:
                     wave_limits=[]
                     int_flux_lim=limit_flux_dict[key]
                 int_flux=con_model.calc_integrated_flux(key,wave_lims=wave_limits)
+
                 if debug:
                     print('int_flux')
                     print(int_flux)
                 if abs(int_flux)>int_flux_lim:
                     trigger_penalty=True
                     sum_penalty+=penalty*(0.01+abs(abs(int_flux)-int_flux_lim))
+
         if trigger_penalty:
             return sum_penalty  
     if timeit:
@@ -1311,6 +1314,22 @@ if use_ultranest:
         frac_remain=0.001
         print('Default is 0.5')  
 
+    try:
+        dlogz 
+        print('dlogz')
+    except:
+        print('dlogz  not set')
+        dlogz=0.5
+        print('Default is 0.5')  
+    try:
+        dKL 
+        print('dKL')
+    except:
+        print('dKL  not set')
+        dKL=0.5
+        print('Default is 0.5')  
+
+
 else:
     try:
         imp_nest_samp
@@ -1377,7 +1396,7 @@ if __name__ == "__main__":
             log_dir=prefix,
             resume=True)
             
-            result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain)
+            result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain,dKL=dKL,dlogz=dlogz)
         else:
             result = solve(LogLikelihood=loglike_ratios, Prior=prior_fast, 
                n_dims=len(upper_lim), outputfiles_basename=prefix, verbose=True,
@@ -1394,7 +1413,7 @@ if __name__ == "__main__":
             log_dir=prefix,
             resume=True)
             
-            result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain)
+            result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain,dKL=dKL,dlogz=dlogz)
         else:
             result = solve(LogLikelihood=loglike_gas, Prior=prior_fast, 
                n_dims=len(upper_lim), outputfiles_basename=prefix, verbose=True,max_iter=max_iter,
@@ -1412,7 +1431,7 @@ if __name__ == "__main__":
                     prior_fast,
                     log_dir=prefix,
                     resume=True)
-                result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain)
+                result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain,dKL=dKL,dlogz=dlogz)
         
             if slice_sampler:
                 nsteps = length_ultra * len(complete_header)
@@ -1430,7 +1449,7 @@ if __name__ == "__main__":
                     # max_nsteps=400
                 )
                 print(np.shape(sampler))
-                result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain)
+                result = sampler.run(min_num_live_points=n_live_points,Lepsilon=evidence_tolerance,frac_remain=frac_remain,dKL=dKL,dlogz=dlogz)
 
                 
             sampler.print_results()
